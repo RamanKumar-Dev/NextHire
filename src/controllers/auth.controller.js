@@ -1,6 +1,7 @@
 const userModel = require("../models/user.model")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
+const blacklistTokenModel = require("../models/blacklist.model")
 
 /**
  * @name: registerUserController
@@ -33,7 +34,7 @@ async function registerUserController(req, res) {
         { expiresIn: '1d' }
     )
 
-    res.cookies("token", token)
+    res.cookie("token", token)
 
     res.status(201).json({ 
         message: "User registered successfully",
@@ -67,11 +68,11 @@ async function loginUserController(req, res) {
     }
 
     const token = jwt.sign(
-        { id: newUser._id }, 
+        { id: user._id }, 
         process.env.JWT_SECRET, 
         { expiresIn: '1d' }
     )
-    res.cookies("token", token)
+    res.cookie("token", token)
     res.status(200).json({
         message: "User logged in successfully",
         user: {
@@ -82,4 +83,18 @@ async function loginUserController(req, res) {
     })
 }
 
-module.exports = { registerUserController, loginUserController }
+async function logoutUserController(req, res) {
+    const token = req.cookies.token
+
+    if (token) {
+        // Add the token to the blacklist
+        await blacklistTokenModel.create({ token })
+    }
+
+    // Clear the token from the user's cookie
+    res.clearCookie("token")
+
+    res.status(200).json({ message: "User logged out successfully" })
+}
+
+module.exports = { registerUserController, loginUserController, logoutUserController }
