@@ -83,6 +83,13 @@ async function loginUserController(req, res) {
     })
 }
 
+/**
+ * @logoutUserController
+ * @desc Logout a user, expects token in the request cookies
+ * @route POST /api/auth/logout
+ * @access Public
+ */
+
 async function logoutUserController(req, res) {
     const token = req.cookies.token
 
@@ -97,4 +104,30 @@ async function logoutUserController(req, res) {
     res.status(200).json({ message: "User logged out successfully" })
 }
 
-module.exports = { registerUserController, loginUserController, logoutUserController }
+/**
+ * @name: getUserController
+ * @desc Get the logged in user details
+ * @route GET /api/auth/getUser
+ * @access Private
+ */
+
+async function getUserController(req, res) {
+
+    const user = await userModel.findById(req.user.id)
+
+    res.status(200).json({
+        message: "User fetched successfully",
+        user: {
+            id: user._id,
+            username: user.username,
+            email: user.email
+        }
+    })
+}
+
+module.exports = {
+    registerUserController,
+    loginUserController,
+    logoutUserController,
+    getUserController
+}
