@@ -10,6 +10,7 @@ function App() {
       <Routes>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/" element={<h1 className="text-3xl font-bold underline">Home Page</h1>} />
       </Routes>
     </Router>
     </AuthProvider>

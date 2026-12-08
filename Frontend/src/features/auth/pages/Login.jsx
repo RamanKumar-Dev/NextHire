@@ -1,11 +1,41 @@
-import React from "react";
-import { Link } from "react-router";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 
 function Login() {
-  const handleSubmit = (e) => {
+  const { loading, handleLogin } = useAuth();
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle login logic here
+    await handleLogin(email, password);
+    navigate("/");
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div class="mx-auto w-full max-w-sm rounded-md border border-blue-300 p-4">
+        <div class="flex animate-pulse space-x-4">
+          <div class="size-10 rounded-full bg-gray-200"></div>
+          <div class="flex-1 space-y-6 py-1">
+            <div class="h-2 rounded bg-gray-200"></div>
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-4">
+                <div class="col-span-2 h-2 rounded bg-gray-200"></div>
+                <div class="col-span-1 h-2 rounded bg-gray-200"></div>
+              </div>
+              <div class="h-2 rounded bg-gray-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen px-4 py-4 text-white flex flex-col items-center justify-center ">
@@ -17,21 +47,27 @@ function Login() {
           <div className="mb-4 mt-3 flex flex-col gap-2">
             <label htmlFor="email">Email</label>
             <input
+              onChange={(e) => setEmail(e.target.value)}
+              value={email}
               className="rounded-2xl border border-gray-300 px-3 py-2 bg-white text-black placeholder:text-gray-400"
               type="email"
               id="email"
               name="email"
               placeholder="Enter your email"
+              required
             />
           </div>
           <div className="mb-6 flex flex-col gap-2 mt-3">
             <label htmlFor="password">Password</label>
             <input
+              onChange={(e) => setPassword(e.target.value)}
+              value={password}
               className="rounded-2xl border border-gray-300 px-3 py-2 bg-white text-black placeholder:text-gray-400"
               type="password"
               id="password"
               name="password"
               placeholder="Enter your password"
+              required
             />
           </div>
           <button

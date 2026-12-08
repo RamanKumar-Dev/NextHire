@@ -1,11 +1,49 @@
-import React from "react";
-import { Link } from "react-router";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 
 function Register() {
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+
+  const { loading, handleRegister } = useAuth();
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle login logic here
+    setError("");
+
+    try {
+      await handleRegister({ username, email, password });
+      navigate("/");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Registration failed");
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div class="mx-auto w-full max-w-sm rounded-md border border-blue-300 p-4">
+        <div class="flex animate-pulse space-x-4">
+          <div class="size-10 rounded-full bg-gray-200"></div>
+          <div class="flex-1 space-y-6 py-1">
+            <div class="h-2 rounded bg-gray-200"></div>
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-4">
+                <div class="col-span-2 h-2 rounded bg-gray-200"></div>
+                <div class="col-span-1 h-2 rounded bg-gray-200"></div>
+              </div>
+              <div class="h-2 rounded bg-gray-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen px-4 py-4 text-white flex flex-col items-center justify-center ">
@@ -17,38 +55,49 @@ function Register() {
           <div className="mb-4 mt-3 flex flex-col gap-2">
             <label htmlFor="username">Username</label>
             <input
+              onChange={(e) => setUsername(e.target.value)}
+              value={username}
               className="rounded-2xl border border-gray-300 px-3 py-2 bg-white text-black placeholder:text-gray-400"
               type="text"
               id="username"
               name="username"
               placeholder="Enter your username"
+              required
             />
           </div>
           <div className="mb-4 mt-3 flex flex-col gap-2">
             <label htmlFor="email">Email</label>
             <input
+              onChange={(e) => setEmail(e.target.value)}
+              value={email}
               className="rounded-2xl border border-gray-300 px-3 py-2 bg-white text-black placeholder:text-gray-400"
               type="email"
               id="email"
               name="email"
               placeholder="Enter your email"
+              required
             />
           </div>
           <div className="mb-6 flex flex-col gap-2 mt-3">
             <label htmlFor="password">Password</label>
             <input
+              onChange={(e) => setPassword(e.target.value)}
+              value={password}
               className="rounded-2xl border border-gray-300 px-3 py-2 bg-white text-black placeholder:text-gray-400"
               type="password"
               id="password"
               name="password"
               placeholder="Enter your password"
+              required
             />
           </div>
+          {error && <p className="text-center text-red-200" role="alert">{error}</p>}
           <button
             className="rounded-2xl cursor-pointer bg-pink-600 ml-6 mx-4 my-4 px-8 py-4 font-semibold hover:bg-pink-500 gap-2 active:scale-110"
             type="submit"
+            disabled={loading}
           >
-            Register
+            {loading ? "Registering..." : "Register"}
           </button>
         </form>
         <div className="mt-4 text-center">
