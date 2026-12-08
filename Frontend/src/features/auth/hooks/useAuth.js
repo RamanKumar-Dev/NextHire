@@ -1,4 +1,4 @@
-import {useContext} from 'react'
+import {useContext, useEffect} from 'react'
 import {AuthContext} from '../auth.context'
 import {register, login, logout, getUser} from '../services/auth.api'
 
@@ -43,17 +43,21 @@ export const useAuth = () => {
         }
     }
 
-    const fetchUser = async () => {
-        setLoading(true)
-        try {
-            const userData = await getUser()
-            setUser(userData)
-        } catch (error) {
-            console.error(error)
-        } finally {
-            setLoading(false)
-        }
-    }
+    // Fetch user on component mount
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const userData = await getUser();
+                setUser(userData);
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    return {user, loading, handleLogin, handleRegister, handleLogout, fetchUser}
+        fetchUser();
+    }, []);
+
+    return {user, loading, handleLogin, handleRegister, handleLogout}
 }
