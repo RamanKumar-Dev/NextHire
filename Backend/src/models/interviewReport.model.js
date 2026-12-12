@@ -72,12 +72,17 @@ const interviewReportSchema = new mongoose.Schema({
         type: Number,
         min: [0, "Matching score cannot be less than 0"],
         max: [100, "Matching score cannot be greater than 100"],
-        required: true
+        required: [true, "Matching score is required"]
     },
     interviewQuestions: [technicalQuestionSchema],
     behavioralQuestions: [behavioralQuestionSchema],
     skillsGaps: [skillGapSchema],
-    preparationPlan: [preparationTaskSchema]
+    preparationPlan: [preparationTaskSchema],
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: [true, "User reference is required"]
+    }
 }, { timestamps: true });
 
 const InterviewReportModel = mongoose.model("InterviewReports", interviewReportSchema);
