@@ -1,9 +1,8 @@
+import { Navigate } from 'react-router'
 import {useAuth} from '../hooks/useAuth'
-import { useNavigate } from 'react-router';
 
 function Protected({children}) {
     const {loading, user} = useAuth();
-    const navigate = useNavigate();
 
     if (loading) {
         return (
@@ -28,7 +27,7 @@ function Protected({children}) {
     }
 
     if (!user) {
-        return ( navigate('/login') );
+        return <Navigate to="/login" replace />
     }
 
     return children;

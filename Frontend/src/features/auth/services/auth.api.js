@@ -41,6 +41,10 @@ export async function getUser() {
     const response = await api.get("/api/auth/getUser");
     return response.data;
   } catch (error) {
+    if (error.response?.status === 401) {
+      return null;
+    }
+
     throw new Error(
       error.response?.data?.message || "Failed to fetch current user",
     );
