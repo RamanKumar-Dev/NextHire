@@ -66,7 +66,8 @@ const InterviewReportSchema = {
                 required: ["day", "focus", "task"]
             },
             description: "a day-by-day preparation plan for the interview, including the focus of each day and the tasks to be completed on each day"
-        }
+        },
+        title: { type: "string", description: "The title of the job for which the interview is being conducted" },
     },
     required: ["interviewQuestions", "behavioralQuestions", "skillsGaps", "preparationPlan"]
 };
