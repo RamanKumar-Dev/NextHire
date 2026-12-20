@@ -1,6 +1,47 @@
-import React from "react";
+import React, {useState, useRef} from "react";
+import { useInterview } from "../hooks/useInterview";
+import { useNavigate } from "react-router";
 
 function Home() {
+  const navigate = useNavigate();
+  const { loading, generateReport } = useInterview();
+  const [jobDescription, setJobDescription] = useState("");
+  const [selfDescription, setSelfDescription] = useState("");
+  const resumeInputRef = useRef(null);
+
+  const handleGenerateReport = async () => {
+    const resumeFile = resumeInputRef.current.files[0];
+    try {
+      const report = await generateReport({ selfDescription, jobDescription, resumeFile });
+      navigate(`/interview/${report.interviewReport._id}`);
+    } catch (error) {
+      // Handle error (e.g., show an error message)
+      console.error("Failed to generate report:", error);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="mx-auto w-full max-w-sm rounded-md border border-blue-300 p-4">
+        <div className="flex animate-pulse space-x-4">
+          <div className="size-10 rounded-full bg-gray-200"></div>
+          <div className="flex-1 space-y-6 py-1">
+            <div className="h-2 rounded bg-gray-200"></div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="col-span-2 h-2 rounded bg-gray-200"></div>
+                <div className="col-span-1 h-2 rounded bg-gray-200"></div>
+              </div>
+              <div className="h-2 rounded bg-gray-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#080d15] text-white px-4 py-8 flex flex-col items-center">
 
@@ -39,6 +80,7 @@ function Home() {
             </div>
 
             <textarea
+              onChange={(e) => setJobDescription(e.target.value)}
               name="jobDescription"
               id="jobDescription"
               maxLength={5000}
@@ -82,6 +124,7 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   name="resume"
                   id="resume"
                   accept=".pdf,.docx"
+                  ref={resumeInputRef}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
 
@@ -127,6 +170,7 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
               </label>
 
               <textarea
+                onChange={(e) => setSelfDescription(e.target.value)}
                 name="selfDescription"
                 id="selfDescription"
                 placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
@@ -155,8 +199,9 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
           </p>
 
           <button
+            onClick={handleGenerateReport}
             type="button"
-            className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-linear-to-r from-[#ff2676] to-[#f00767] hover:from-[#f51c6b] hover:to-[#df005d] text-white font-bold shadow-lg shadow-[#f00767]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="cursor-pointer w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-linear-to-r from-[#ff2676] to-[#f00767] hover:from-[#f51c6b] hover:to-[#df005d] text-white font-bold shadow-lg shadow-[#f00767]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <span>★</span>
             Generate My Interview Strategy

@@ -1,58 +1,7 @@
 import React, { useState } from 'react'
+import { useInterview } from '../hooks/useInterview'
 
 // ── Mock Data ─────────────────────────────────────────────────────────────────
-const REPORT = {
-    matchScore: 88,
-    technicalQuestions: [
-        {
-            question: 'Explain the Node.js event loop and how it handles asynchronous I/O operations.',
-            intention: 'To assess the candidate\'s deep understanding of Node.js internal architecture and non-blocking I/O.',
-            answer: 'The candidate should explain the different phases of the event loop (timers, pending callbacks, idle/prepare, poll, check, close). They should mention how Libuv handles the thread pool and how the callback queue works with the call stack to ensure performance without blocking the main thread.',
-        },
-        {
-            question: 'How do you optimize a MongoDB aggregation pipeline for high-volume data?',
-            intention: 'To test practical experience with database performance and the candidate\'s claim of reducing response times by 35%.',
-            answer: 'Focus on using $match as early as possible to reduce the dataset, ensuring fields used in $match and $sort are indexed, and avoiding $unwind if possible as it inflates the document count. Mention the use of \'explain()\' to analyze execution plans.',
-        },
-        {
-            question: 'Can you describe the Cache-Aside pattern and when you would use Redis in a Node.js application?',
-            intention: 'To evaluate the candidate\'s understanding of caching strategies, given their basic knowledge of Redis.',
-            answer: 'The candidate should explain that the application first checks the cache; if data is missing (cache miss), it fetches from the DB, stores it in the cache, and returns it. They should discuss TTL (Time to Live) and cache invalidation strategies to prevent stale data.',
-        },
-        {
-            question: 'What are the challenges of migrating a monolithic application to a modular service-based architecture?',
-            intention: 'To explore the candidate\'s experience with architectural changes and service boundaries.',
-            answer: 'Discuss data consistency across services, communication overhead (REST vs gRPC), service discovery, and the complexity of managing multiple deployments.',
-        },
-    ],
-    behavioralQuestions: [
-        {
-            question: 'Describe a time when you had to optimize a piece of code that was causing production delays. How did you identify the bottleneck?',
-            intention: 'To evaluate problem-solving skills and the use of monitoring/profiling tools.',
-            answer: 'The candidate should use the STAR method. They should mention using tools like Chrome DevTools, New Relic, or MongoDB Atlas Profiler, the specific metrics they looked at, and the measurable impact of their fix.',
-        },
-        {
-            question: 'How do you approach learning a new technology, such as your recent work with the Gemini API?',
-            intention: 'To assess adaptability and the ability to stay updated with industry trends.',
-            answer: 'The candidate should describe their process: reading official documentation, building a proof-of-concept, understanding the limitations, and eventually integrating it into a structured project.',
-        },
-    ],
-    skillGaps: [
-        { skill: 'Message Queues (Kafka/RabbitMQ)', severity: 'high' },
-        { skill: 'Advanced Docker & CI/CD Pipelines', severity: 'medium' },
-        { skill: 'Distributed Systems Design', severity: 'medium' },
-        { skill: 'Production-level Redis management', severity: 'low' },
-    ],
-    preparationPlan: [
-        { day: 1, focus: 'Node.js Internals & Streams', tasks: ['Deep dive into the Event Loop phases and process.nextTick vs setImmediate.', 'Practice implementing Node.js Streams for handling large data sets.'] },
-        { day: 2, focus: 'Advanced MongoDB & Indexing', tasks: ['Study Compound Indexes, TTL Indexes, and Text Indexes.', 'Practice writing complex Aggregation pipelines and using the .explain(\'executionStats\') method.'] },
-        { day: 3, focus: 'Caching & Redis Strategies', tasks: ['Read about Redis data types beyond strings (Sets, Hashes, Sorted Sets).', 'Implement a Redis-based rate limiter or a caching layer for a sample API.'] },
-        { day: 4, focus: 'System Design & Microservices', tasks: ['Study Microservices communication patterns (Synchronous vs Asynchronous).', 'Learn about the API Gateway pattern and Circuit Breakers.'] },
-        { day: 5, focus: 'Message Queues & DevOps Basics', tasks: ['Watch introductory tutorials on RabbitMQ or Kafka.', 'Dockerize a project and write a simple GitHub Actions workflow for CI.'] },
-        { day: 6, focus: 'Data Structures & Algorithms', tasks: ['Solve 5-10 Medium LeetCode problems focusing on Arrays, Strings, and Hash Maps.', 'Review common sorting and searching algorithms.'] },
-        { day: 7, focus: 'Mock Interview & Project Review', tasks: ['Conduct a mock interview focusing on explaining the Real-time Chat Application architecture.', 'Prepare concise summaries for all work experience bullets.'] },
-    ],
-}
 
 const NAV_ITEMS = [
     { id: 'technical', label: 'Technical Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>) },
@@ -103,7 +52,7 @@ const RoadMapDay = ({ day }) => (
             <h3 className="m-0 text-[15px] font-bold text-[#edf0f4] sm:text-[17px]">{day.focus}</h3>
         </div>
         <ul className="mt-2.5 grid list-none gap-2 p-0 text-[13px] leading-6 text-[#a5aeba] sm:text-sm">
-            {day.tasks.map((task, i) => (
+            {day.task.map((task, i) => (
                 <li key={i} className="flex items-start gap-2.5">
                     <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[#84909e]" />
                     {task}
@@ -116,10 +65,27 @@ const RoadMapDay = ({ day }) => (
 // ── Main Component ────────────────────────────────────────────────────────────
 const Interview = () => {
     const [activeNav, setActiveNav] = useState('roadmap')
+    const { report, loading } = useInterview()
+
+    if (loading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#0a1018] text-[#e7ebf1]">
+                <p className="text-lg font-semibold">Loading interview report...</p>
+            </div>
+        )
+    }
+
+    if (!report) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#0a1018] text-[#e7ebf1]">
+                <p className="text-lg font-semibold">No interview report found.</p>
+            </div>
+        )
+    }
 
     const scoreColor =
-        REPORT.matchScore >= 80 ? 'border-[#52cc73]' :
-        REPORT.matchScore >= 60 ? 'border-[#e9af46]' : 'border-[#ed626b]'
+        report.matchingScore >= 80 ? 'border-[#52cc73]' :
+        report.matchingScore >= 60 ? 'border-[#e9af46]' : 'border-[#ed626b]'
 
     const skillColors = {
         high: 'border-[#633843] bg-[#3b252f] text-[#f17d83]',
@@ -161,11 +127,11 @@ const Interview = () => {
                             <div className="flex flex-wrap items-center gap-2.5 border-b border-[#2a3542] pb-5 sm:gap-4">
                                 <h2 className="m-0 text-[19px] font-bold tracking-tight text-[#f0f2f6] sm:text-[22px]">Technical Questions</h2>
                                 <span className="whitespace-nowrap rounded-full border border-[#293746] bg-[#1a2531] px-3 py-1 text-[13px] text-[#9aa5b3]">
-                                    {REPORT.technicalQuestions.length} questions
+                                    {report.interviewQuestions.length} questions
                                 </span>
                             </div>
                             <div className="mt-6 grid gap-3.5">
-                                {REPORT.technicalQuestions.map((q, i) => (
+                                {report.interviewQuestions.map((q, i) => (
                                     <QuestionCard key={i} item={q} index={i} />
                                 ))}
                             </div>
@@ -177,11 +143,11 @@ const Interview = () => {
                             <div className="flex flex-wrap items-center gap-2.5 border-b border-[#2a3542] pb-5 sm:gap-4">
                                 <h2 className="m-0 text-[19px] font-bold tracking-tight text-[#f0f2f6] sm:text-[22px]">Behavioral Questions</h2>
                                 <span className="whitespace-nowrap rounded-full border border-[#293746] bg-[#1a2531] px-3 py-1 text-[13px] text-[#9aa5b3]">
-                                    {REPORT.behavioralQuestions.length} questions
+                                    {report.behavioralQuestions.length} questions
                                 </span>
                             </div>
                             <div className="mt-6 grid gap-3.5">
-                                {REPORT.behavioralQuestions.map((q, i) => (
+                                {report.behavioralQuestions.map((q, i) => (
                                     <QuestionCard key={i} item={q} index={i} />
                                 ))}
                             </div>
@@ -193,12 +159,12 @@ const Interview = () => {
                             <div className="flex flex-wrap items-center gap-2.5 border-b border-[#2a3542] pb-5 sm:gap-4">
                                 <h2 className="m-0 text-[19px] font-bold tracking-tight text-[#f0f2f6] sm:text-[22px]">Preparation Road Map</h2>
                                 <span className="whitespace-nowrap rounded-full border border-[#293746] bg-[#1a2531] px-3 py-1 text-[13px] text-[#9aa5b3]">
-                                    {REPORT.preparationPlan.length}-day plan
+                                    {report.preparationPlan.length}-day plan
                                 </span>
                             </div>
                             <div className="relative ml-3 mt-7.5 sm:ml-9.5">
                                 <span aria-hidden="true" className="absolute bottom-6 left-0 top-2.5 w-0.5 bg-[#e83b7a]" />
-                                {REPORT.preparationPlan.map((day) => (
+                                {report.preparationPlan.map((day) => (
                                     <RoadMapDay key={day.day} day={day} />
                                 ))}
                             </div>
@@ -217,7 +183,7 @@ const Interview = () => {
                             Match Score
                         </p>
                         <div className={`mt-3.5 flex size-25 flex-col items-center justify-center rounded-full border-[5px] text-[#f1f4f7] sm:size-31 ${scoreColor}`}>
-                            <span className="text-[30px] font-extrabold leading-none sm:text-4xl">{REPORT.matchScore}</span>
+                            <span className="text-[30px] font-extrabold leading-none sm:text-4xl">{report.matchingScore}</span>
                             <span className="text-sm leading-none text-[#9ca7b4]">%</span>
                         </div>
                         <p className="mt-3 text-center text-sm font-semibold text-[#5bc879]">
@@ -233,9 +199,9 @@ const Interview = () => {
                             Skill Gaps
                         </p>
                         <div className="mt-3 grid gap-2">
-                            {REPORT.skillGaps.map((gap, i) => (
+                            {report.skillsGaps.map((gap, i) => (
                                 <span key={i} className={`rounded-lg border px-2 py-2 text-[11px] font-semibold leading-tight sm:px-3 sm:py-2.5 sm:text-[13px] ${skillColors[gap.severity]}`}>
-                                    {gap.skill}
+                                    {gap.skill} - {gap.severity.charAt(0).toUpperCase() + gap.severity.slice(1)}
                                 </span>
                             ))}
                         </div>
