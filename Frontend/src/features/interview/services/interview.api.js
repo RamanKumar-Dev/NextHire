@@ -15,13 +15,11 @@ export const generateInterviewReport = async (selfDescription, jobDescription, r
   const formData = new FormData();
   formData.append('selfDescription', selfDescription);
   formData.append('jobDescription', jobDescription);
-  formData.append('resume', resumeFile);
+  if (resumeFile) {
+    formData.append('resume', resumeFile);
+  }
 
-  const response = await api.post('/api/interview', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
+  const response = await api.post('/api/interview', formData);
 
   return response.data;
 }

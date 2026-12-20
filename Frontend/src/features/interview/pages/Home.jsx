@@ -4,19 +4,31 @@ import { useNavigate } from "react-router";
 
 function Home() {
   const navigate = useNavigate();
-  const { loading, generateReport } = useInterview();
+  const { loading, generateReport, reports } = useInterview();
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
+  const [formError, setFormError] = useState("");
   const resumeInputRef = useRef(null);
 
   const handleGenerateReport = async () => {
-    const resumeFile = resumeInputRef.current.files[0];
+    const resumeFile = resumeInputRef.current?.files?.[0];
+    if (!jobDescription.trim()) {
+      setFormError("Please enter the job description.");
+      return;
+    }
+
+    if (!resumeFile && !selfDescription.trim()) {
+      setFormError("Upload a PDF resume or enter a self-description.");
+      return;
+    }
+
+    setFormError("");
     try {
       const report = await generateReport({ selfDescription, jobDescription, resumeFile });
       navigate(`/interview/${report.interviewReport._id}`);
     } catch (error) {
-      // Handle error (e.g., show an error message)
       console.error("Failed to generate report:", error);
+      setFormError(error.response?.data?.message || "Failed to generate your interview plan. Please try again.");
     }
   }
 
@@ -84,6 +96,7 @@ function Home() {
               name="jobDescription"
               id="jobDescription"
               maxLength={5000}
+              value={jobDescription}
               placeholder="Paste the full job description here...
 
 e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'"
@@ -91,7 +104,7 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
             />
 
             <div className="text-right text-sm text-[#929bad] mt-1">
-              0 / 5000 chars
+              {jobDescription.length} / 5000 chars
             </div>
           </section>
 
@@ -123,7 +136,7 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   type="file"
                   name="resume"
                   id="resume"
-                  accept=".pdf,.docx"
+                  accept=".pdf,application/pdf"
                   ref={resumeInputRef}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
@@ -148,7 +161,7 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                 </p>
 
                 <p className="text-sm text-[#929bad] mt-1">
-                  PDF or DOCX (Max 5MB)
+                  PDF (Max 5MB)
                 </p>
               </label>
             </div>
@@ -173,6 +186,7 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                 onChange={(e) => setSelfDescription(e.target.value)}
                 name="selfDescription"
                 id="selfDescription"
+                value={selfDescription}
                 placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
                 className="w-full h-28 resize-none rounded-xl bg-[#242b40] border border-[#fa2878] p-5 text-[#e5e8ef] placeholder:text-[#929bad] focus:outline-none focus:border-[#ff4b92] focus:ring-1 focus:ring-[#fa2878] transition-colors"
               />
@@ -198,17 +212,51 @@ e.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScri
             AI-Powered Strategy Generation · Approx 30s
           </p>
 
-          <button
-            onClick={handleGenerateReport}
-            type="button"
-            className="cursor-pointer w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-linear-to-r from-[#ff2676] to-[#f00767] hover:from-[#f51c6b] hover:to-[#df005d] text-white font-bold shadow-lg shadow-[#f00767]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <span>★</span>
-            Generate My Interview Strategy
-          </button>
+          <div className="flex w-full flex-col items-center gap-2 sm:w-auto">
+            {formError && (
+              <p role="alert" className="text-center text-sm text-[#ff8c91]">
+                {formError}
+              </p>
+            )}
+            <button
+              onClick={handleGenerateReport}
+              type="button"
+              className="cursor-pointer w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-linear-to-r from-[#ff2676] to-[#f00767] hover:from-[#f51c6b] hover:to-[#df005d] text-white font-bold shadow-lg shadow-[#f00767]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>★</span>
+              Generate My Interview Strategy
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Display Existing Reports */}
+      <div className="w-full max-w-4xl mt-8">
+        <h2 className="text-xl font-semibold mb-4">Your Previous Reports</h2>
+        {reports.length > 0 ? (
+          <ul className="space-y-4">
+            {reports.map((report) => (
+              <li
+                key={report._id}
+                className="bg-[#151e28] border border-[#2a3545] rounded-xl p-4 hover:bg-[#1a2533] transition-colors cursor-pointer"
+                onClick={() => navigate(`/interview/${report._id}`)}
+              >
+                <p className="text-[#e5e8ef] font-medium">{report.title || "Untitled Report"}</p>
+                <p className="text-[#929bad] text-sm mt-1">
+                  Generated on: {new Date(report.createdAt).toLocaleString().replace(",", " at")}
+                </p>
+                <p className="text-sm text-[#ff8c91]">
+                  Match Score: {report.matchingScore || "N/A"}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[#929bad] text-sm">
+            You haven't generated any reports yet.
+          </p>
+        )}
+      </div>
       {/* Footer */}
       <footer className="flex flex-wrap justify-center gap-8 mt-8 text-[#858d9b] text-sm">
         <a href="#" className="hover:text-[#ff4b92] transition-colors">

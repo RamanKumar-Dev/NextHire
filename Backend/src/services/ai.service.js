@@ -69,7 +69,7 @@ const InterviewReportSchema = {
         },
         title: { type: "string", description: "The title of the job for which the interview is being conducted" },
     },
-    required: ["interviewQuestions", "behavioralQuestions", "skillsGaps", "preparationPlan"]
+    required: ["matchingScore", "interviewQuestions", "behavioralQuestions", "skillsGaps", "preparationPlan", "title"]
 };
 
 async function GenerateInterviewReport({ resume, selfDescription, jobDescription }) {

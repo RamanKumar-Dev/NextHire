@@ -7,18 +7,32 @@ const interviewReportModel = require('../models/interviewReport.model');
  */
 
 async function generateInterviewReportController(req, res) {
-    const resumeFile = req.file; // Access the uploaded resume file
-    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(resumeFile.buffer))).getText(); // Parse the PDF content from the buffer
-
+    const resumeFile = req.file;
     const selfDescription = req.body.selfDescription;
     const jobDescription = req.body.jobDescription;
 
-    const interviewReportByAi = await GenerateInterviewReport({resume : resumeContent.text, selfDescription, jobDescription});
+    if (!jobDescription?.trim()) {
+        return res.status(400).json({ message: "Job description is required." });
+    }
+
+    if (!resumeFile && !selfDescription?.trim()) {
+        return res.status(400).json({ message: "A resume or self-description is required." });
+    }
+
+    if (resumeFile && resumeFile.mimetype !== "application/pdf") {
+        return res.status(400).json({ message: "Resume must be a PDF file." });
+    }
+
+    const resumeText = resumeFile
+        ? (await (new pdfParse.PDFParse(Uint8Array.from(resumeFile.buffer))).getText()).text
+        : "";
+
+    const interviewReportByAi = await GenerateInterviewReport({resume: resumeText, selfDescription, jobDescription});
 
     // Save the interview report to the database
     const interviewReport = await interviewReportModel.create({
         user: req.user.id,
-        resumeText: resumeContent.text,
+        resumeText,
         selfDescription,
         jobDescription,
         ...interviewReportByAi
@@ -36,7 +50,7 @@ async function generateInterviewReportController(req, res) {
 async function getInterviewReportByIdController(req, res) {
     const { interviewId } = req.params;
 
-    const interviewReport = await interviewReportModel.findById({ _id: interviewId, user: req.user.id });
+    const interviewReport = await interviewReportModel.findOne({ _id: interviewId, user: req.user.id });
 
     if (!interviewReport) {
         return res.status(404).json({ message: 'Interview report not found' });
